@@ -17,6 +17,8 @@ jobs:
   build-apk:
     name: Build Debug APK (Kotlin + C++ Oboe)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -58,3 +60,19 @@ jobs:
           name: AcoustiTune-DSP-debug-apk
           path: dist-apk/AcoustiTune-DSP-debug.apk
           retention-days: 30
+
+      - name: Publish direct APK to latest-debug GitHub Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest-debug"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "dist-apk/AcoustiTune-DSP-debug.apk#AcoustiTune-DSP-debug.apk" --clobber
+          else
+            gh release create "${TAG}" "dist-apk/AcoustiTune-DSP-debug.apk#AcoustiTune-DSP-debug.apk" \
+              --target main \
+              --prerelease \
+              --title "AcoustiTune DSP (Latest Debug APK)" \
+              --notes "Direct 1-tap Android debug APK built from main (Kotlin + Jetpack Compose + C++ Oboe). Always wear wired or Bluetooth headphones before starting Live DSP."
+          fi
