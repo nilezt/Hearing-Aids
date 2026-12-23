@@ -1,13 +1,8 @@
-node_modules/
-build/
-dist/
-coverage/
+# OS & logs
 .DS_Store
 *.log
-.env*
-!.env.example
 
-# Android build artifacts
+# Android build & IDE artifacts
 android/.gradle/
 android/local.properties
 android/.idea/
@@ -15,4 +10,3 @@ android/*.iml
 android/app/build/
 android/app/.cxx/
 android/captures/
-
